@@ -194,6 +194,7 @@
 
   /* 中の画面(見本) */
   #section { padding-block: 24px 48px; display: flex; flex-direction: column; gap: 20px; }
+  #back { display: none; }
   .back { align-self: flex-start; height: 40px; padding: 0 18px; border-radius: 999px; font-size: 15px; cursor: pointer; }
   #section.is-set { align-items: center; text-align: center; }
   #section.is-set .back { align-self: flex-start; }
@@ -299,7 +300,7 @@
 
 <div class="phone" id="p-section" hidden>
   <section id="section">
-    <button class="back go" id="back">もどる</button>
+    
     <h2 id="s-title"></h2>
     <div id="listbox" hidden><button class="sbtn" id="l-add" type="button">足す</button><div class="slist" id="l-rows"></div></div>
     <div id="setlist" hidden>

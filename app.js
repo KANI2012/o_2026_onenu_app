@@ -18,7 +18,7 @@ var delBtn = document.getElementById('a-del');
 
 function show(name) {
   for (var k in views) views[k].hidden = (k !== name);
-  bar.hidden = (name !== 'home');
+  bar.hidden = true; /* 上のバーは使わない(しおりへは下の丸、ログアウトはせってい) */
   window.scrollTo(0, 0);
 }
 function say(el, t) { el.textContent = t; }
@@ -72,7 +72,7 @@ function clearPrivate() {
 /* ===== ログイン(パスワードだけ。中では2人のどちらかのアカウントに当てはめる) ===== */
 function setBusy(b) { goBtn.disabled = b; pwEl.disabled = b; }
 function tryLogin(pw) {
-  var accts = (CFG.ACCOUNTS || []).slice(), res = { net: false };
+  var accts = ((CFG.ACCOUNTS && CFG.ACCOUNTS.length) ? CFG.ACCOUNTS : ['anata@example.com', 'tomodachi@example.com']).slice(), res = { net: false };
   function one() {
     if (!accts.length) return Promise.resolve(null);
     return sb.auth.signInWithPassword({ email: accts.shift(), password: pw }).then(function (r) {
@@ -280,7 +280,7 @@ document.querySelectorAll('.ic[data-k]').forEach(function (b) {
     show('section');
   });
 });
-document.getElementById('back').addEventListener('click', function () { show('home'); });
+
 
 /* ===== おもいで ===== */
 var omBody = document.getElementById('om-body'), omGrid = document.getElementById('om-grid'), omStatus = document.getElementById('om-status');
