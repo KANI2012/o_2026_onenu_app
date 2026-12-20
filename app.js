@@ -92,7 +92,7 @@ document.getElementById('f').addEventListener('submit', function (e) {
   setBusy(true); say(noteEl, '');
   tryLogin(pw).then(function () { pwEl.value = ''; return enter(); }).catch(function (err) {
     setBusy(false);
-    say(noteEl, /^net:/.test(err.message) ? 'つながりませんでした。もう一度ためしてください' : (err.message === 'bad' ? 'パスワードがちがいます' : 'うまくいきませんでした: ' + errText(err)));
+    say(noteEl, /^net:/.test(err.message) ? 'ログインできませんでした(' + err.message.slice(4) + ')' : (err.message === 'nomember' ? 'このアカウントは、まだ使えません。手順4の設定SQLをもう一度 Run してください' : (err.message === 'bad' ? 'パスワードがちがいます' : 'うまくいきませんでした: ' + errText(err))));
   });
 });
 
@@ -102,7 +102,7 @@ function enter() {
     me = r.data.user.id;
     return sb.rpc('is_member');
   }).then(function (r) {
-    if (r.error || r.data !== true) { return sb.auth.signOut().then(function () { throw new Error('bad'); }); }
+    if (r.error || r.data !== true) { return sb.auth.signOut().then(function () { throw new Error(r.error ? 'net:' + r.error.message : 'nomember'); }); }
     return loadAssets();
   }).then(function () {
     applyAssets(); return fetchAll();
