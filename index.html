@@ -25,6 +25,7 @@
     --hint: #5d6b4a;
     --ring: #7fbf3f;
     --brown: #78563e;
+    --sans: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
     --memo: #8e7562;
     --paper: #f6fbee;
     --c-omoide: #de5d5d;
@@ -75,31 +76,36 @@
     background: var(--bg) var(--u-bg, none) top center / 100% auto no-repeat;
   }
   .stage img { display: block; width: 100%; height: auto; }
-  .nb-top { margin-top: 48.54cqw; }
-  .nb-mid { position: relative; display: flow-root; min-height: 18.93cqw; background: var(--u-nbmid, none) top center / 100% auto repeat-y; }
+  .nb-top { margin-top: 40.14cqw; }
+  .nb-mid { position: relative; display: flow-root; min-height: 68.4cqw; background: var(--u-nbmid, none) top center / 100% auto repeat-y; }
   .nb-bottom { position: relative; }
-  .pencil { position: absolute; left: 87.38cqw; top: 42.21cqw; width: 12.62cqw; z-index: 6; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .pencil { position: absolute; left: 87.18cqw; top: 33.86cqw; width: 12.82cqw; z-index: 6; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .pencil img { transition: transform .12s ease; transform-origin: 80% 80%; }
   .pencil:active img { transform: scale(.94); }
   .pencil:focus-visible { box-shadow: 0 0 0 3px var(--ink); border-radius: 12px; }
-  .strip { position: relative; margin-top: 2cqw; }
+  .strip { position: relative; left: -0.21cqw; margin-top: 5.05cqw; }
+  .strip .ic.setei { position: relative; left: 0.21cqw; }
   .icons { display: grid; grid-template-columns: repeat(5, 18.45cqw); justify-content: center; gap: 0; }
   .ic { background: none; border: 0; padding: 0; cursor: pointer; display: block; -webkit-tap-highlight-color: transparent; border-radius: 4cqw; }
   .ic img { width: 18.1cqw; margin: 0 auto; display: block; }
   #p-section[hidden] { display: none; }
-  #p-section { display: flex; flex-direction: column; min-height: calc(100dvh - 44px); }
-  .sec-strip { margin-top: auto; padding-bottom: 6cqw; }
+  .card input { display: block; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }
+  .card input[type="time"] { height: 46px; text-align: left; }
+  .card input[type="time"]::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
+  #p-section { padding: 0; min-height: calc(100dvh - 44px); }
+  .sec-nb { position: relative; }
+  .sec-nb #s-title { position: absolute; left: 43cqw; top: 6.6cqw; width: 40cqw; white-space: nowrap; margin: 0; text-align: center; font-size: 5.2cqw; line-height: 1.4; z-index: 2; font-weight: 400; color: var(--c); }
+  #section { position: relative; z-index: 1; margin-top: -31.9cqw; min-height: 50cqw; padding: 0 5cqw 3cqw 31cqw; }
   .ic[aria-current="page"] { opacity: .55; }
   .ic:focus-visible { box-shadow: 0 0 0 3px var(--ink); }
   .ic:active { transform: scale(.96); }
-  .ic.setei { width: 18.2cqw; margin: 4.5cqw auto 0; }
+  .ic.setei { width: 18.2cqw; margin: 4.0cqw auto 0; }
   .hot { position: absolute; background: none; padding: 0; cursor: pointer; border-radius: 4cqw; -webkit-tap-highlight-color: transparent; }
   .hot:focus-visible { box-shadow: 0 0 0 3px var(--ink); }
   .hot:active { background: rgba(255, 255, 255, .28); }
 
   .rows { position: relative; z-index: 1; margin-top: -31.9cqw; min-height: 50cqw; padding-bottom: 3cqw; }
   .row { display: grid; grid-template-columns: 28cqw 1fr; column-gap: 4.7cqw; align-items: start; padding: 2.4cqw 5cqw 2.4cqw 0; }
-  .row + .row .what { border-top: 1.5px dotted rgba(120, 86, 62, .35); padding-top: 2.4cqw; margin-top: -2.4cqw; }
   .time { text-align: center; font-size: 5.8cqw; color: var(--brown); letter-spacing: .04em; font-variant-numeric: tabular-nums; line-height: 1.5; }
   .what { min-width: 0; }
   .what .title { font-size: 5.2cqw; line-height: 1.5; color: var(--brown); overflow-wrap: anywhere; }
@@ -124,7 +130,9 @@
   .row.editable:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; border-radius: 12px; }
 
   /* おもいで(写真をノートに貼る) */
-  .stage.om { background-image: var(--u-haikei, none); }
+  .stage.om { position: relative; isolation: isolate; }
+  .stage.om::before { z-index: -1; content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: var(--u-haikei, none) 0 -6.107cqw / 100% auto no-repeat; clip-path: inset(37.3cqw 0 0 0); pointer-events: none; }
+  .stage.om .om-body { margin-top: -6.107cqw; }
   .om-body { position: relative; height: 168cqw; }
   .stage .om-seal { position: absolute; left: 23.2cqw; top: 53.15cqw; width: 74.64cqw; height: auto; z-index: 6; pointer-events: none; display: block; }
   .om-seal[hidden] { display: none; }
@@ -137,12 +145,12 @@
   .ph .shape { display: block; width: 100%; height: 100%; background: #fff; }
   .ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .om-empty { position: absolute; left: 24.6cqw; right: 0; top: 40cqw; margin: 0; text-align: center; font-size: 4.2cqw; color: var(--memo); }
-  .om-nav { position: relative; margin-top: 3cqw; display: flex; flex-direction: column; align-items: center; gap: 2cqw; }
+  .om-nav { position: relative; margin-top: -4.6cqw; display: flex; flex-direction: column; align-items: center; gap: 2cqw; }
   .om-status { margin: 0; min-height: 1.4em; max-width: 90cqw; text-align: center; font-size: 3.5cqw; line-height: 1.4; color: var(--brown); }
   .om-row { height: 3.9cqw; }
   .dots { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 7; }
   .dotbtn { position: absolute; width: 8.4cqw; height: 8.4cqw; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .dotbtn img { position: absolute; max-width: none; opacity: .5; transition: transform .12s, opacity .12s; }
+  .dotbtn img { position: absolute; max-width: none; opacity: 1; transition: transform .12s, opacity .12s; }
   .dotbtn[aria-selected="true"] img { opacity: 1; transform: scale(1.3); }
   .dotbtn:focus-visible { outline: 3px solid var(--ink); border-radius: 50%; }
   .dotbtn:active img { transform: scale(.9); }
@@ -193,7 +201,7 @@
   .btns .cancel { background: #e7efd8; color: var(--brown); }
 
   /* 中の画面(見本) */
-  #section { padding-block: 24px 48px; display: flex; flex-direction: column; gap: 20px; }
+  #section { display: flex; flex-direction: column; gap: 3cqw; }
   #back { display: none; }
   .back { align-self: flex-start; height: 40px; padding: 0 18px; border-radius: 999px; font-size: 15px; cursor: pointer; }
   #section.is-set { align-items: center; text-align: center; }
@@ -214,6 +222,37 @@
   #section h2 { margin: 0; font-size: 24px; font-weight: 400; color: var(--c); }
   #section p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--hint); max-width: 30em; }
 
+  /* いきたいところ・みたいもの・たべたいもの */
+  .stage.sl-on { background: var(--bg) var(--u-sec, none) top center / 100% auto no-repeat; }
+  .stage.sl-on .sec-nb > img { visibility: hidden; }
+  .stage.sl-on .nb-mid { background: none; }
+  .stage.sl-on #section { display: none; }
+  .stage.sl-baked .sec-nb #s-title { display: none; }
+  .stage.sl-on .sec-nb #s-title { left: 3cqw; width: 40.6cqw; top: 5.2cqw; font-size: 4.4cqw; }
+  .sl { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 3; pointer-events: none; }
+  .sl > * { pointer-events: auto; }
+  .sl-left { position: absolute; left: 5.4cqw; top: 16.06cqw; width: 37.6cqw; max-height: 104cqw; overflow-y: auto; display: flex; flex-direction: column; gap: 4cqw; scrollbar-width: none; }
+  .sl-left::-webkit-scrollbar { display: none; }
+  .sl-left .srow, .sl-card { background: color-mix(in srgb, var(--c) 40%, #f6faee); }
+  .sl-left .srow { flex: none; display: block; width: 100%; min-height: 10.6cqw; padding: 2cqw 4.6cqw; border-radius: 5.3cqw; text-align: left; font-family: var(--font); font-size: 4.1cqw; line-height: 1.6; color: var(--brown); overflow-wrap: anywhere; }
+  .sl-left .srow[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 58%, #f6faee); }
+  .sl-left .srow:focus-visible, .sl-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .sl-empty { margin: 0; font-size: 3.2cqw; line-height: 1.7; color: var(--memo); padding: 0 1cqw; }
+  .sl-card { position: absolute; left: 56.2cqw; top: 16.06cqw; width: 37.6cqw; min-height: 35.2cqw; box-sizing: border-box; border-radius: 7.6cqw; padding: 2.4cqw 5.9cqw 4cqw; font-family: var(--font); color: var(--brown); cursor: pointer; }
+  .sl-card.has-link { padding-bottom: 13.5cqw; }
+  .sl-ct { font-size: 4.1cqw; line-height: 1.6; overflow-wrap: anywhere; }
+  .sl-line { display: block; height: 1.1cqw; margin: .6cqw -1.3cqw 2cqw -1.2cqw; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 12" preserveAspectRatio="none"><path d="M5 7 C60 4 110 9 170 6 S300 8 395 5" fill="none" stroke="%2378563e" stroke-width="8" stroke-linecap="round"/></svg>') center / 100% 100% no-repeat; }
+  .sl-cm { font-size: 2.9cqw; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sl-link { position: absolute; right: 3.5cqw; bottom: 3.5cqw; width: 8.4cqw; height: 8.4cqw; border-radius: 50%; background: #f3f8e9; display: flex; align-items: center; justify-content: center; }
+  .sl-link[hidden] { display: none; }
+  .sl-link svg { width: 55%; height: 55%; }
+  #sl-pencil { left: 87.26cqw; top: -6.2cqw; width: 12.74cqw; z-index: 8; }
+  #sl-pencil[hidden] { display: none; }
+  #sl-menu { top: 5.73cqw; }
+  #sl-editbar { top: .36cqw; }
+  .sl-left .srow.editable { box-shadow: 0 0 0 .5cqw rgba(120, 86, 62, .35); }
+  .sl-left .srow, .sl-ct { font-family: var(--font); }
+
   /* アプリ用の追加 */
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -223,13 +262,9 @@
   button { cursor: pointer; }
   .go[disabled], .sbtn[disabled] { opacity: .6; cursor: default; }
   #p-login .phone-in { width: 100%; }
-  .slist { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-  .slist .srow { text-align: left; width: 100%; background: var(--field); border-radius: 22px; padding: 12px 18px; display: flex; flex-direction: column; gap: 2px; font-size: 18px; color: var(--ink); }
-  .slist .srow small { font-size: 14px; color: var(--memo); }
-  .slist .empty { color: var(--hint); font-size: 15px; text-align: center; padding: 10px 0; }
-  #section.is-list { align-items: stretch; }
-  #listbox { width: 100%; display: flex; flex-direction: column; gap: 14px; align-items: center; }
-  #listbox .sbtn { width: 100%; }
+  .card input { display: block; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }
+  .card input[type="time"] { height: 46px; text-align: left; }
+  .card input[type="time"]::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
 </style>
 </head>
 <body>
@@ -299,10 +334,13 @@
 </div>
 
 <div class="phone" id="p-section" hidden>
+ <div class="stage">
+  <div class="sec-nb">
+    <img class="nb-top" data-a="nb-top-blank.png" alt="">
+    <h2 id="s-title"></h2>
+    <div class="nb-mid">
   <section id="section">
     
-    <h2 id="s-title"></h2>
-    <div id="listbox" hidden><button class="sbtn" id="l-add" type="button">足す</button><div class="slist" id="l-rows"></div></div>
     <div id="setlist" hidden>
       <div class="sbox"><span class="slabel">つながっているか</span><span class="sval" id="set-conn"><i class="dot"></i>つながっています</span></div>
       <div class="sbox"><span class="slabel">写真のサイズ</span><span class="sval" id="set-used">…</span><div class="meter"><span class="fill" id="set-fill" style="width:12%"></span></div></div>
@@ -311,7 +349,28 @@
       <p id="s-note"></p>
     </div>
   </section>
-  <div class="sec-strip">
+    </div>
+    <img class="nb-bottom" data-a="nb-bottom.png" alt="">
+    <div class="sl" id="sl" hidden>
+      <div class="sl-left" id="l-rows" role="list"></div>
+      <div class="sl-card" id="sl-card" hidden>
+        <div class="sl-ct" id="sl-ct"></div>
+        <i class="sl-line"></i>
+        <div class="sl-cm" id="sl-cm"></div>
+        <a class="sl-link" id="sl-link" target="_blank" rel="noopener noreferrer" aria-label="リンクをひらく" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="#78563e" stroke-width="2.4" stroke-linecap="round"/></svg></a>
+      </div>
+    </div>
+    <button class="pencil" id="sl-pencil" aria-label="予定のメニュー" aria-expanded="false" hidden><img data-a="pencil-iku.png" alt=""></button>
+    <div class="menu-pop" id="sl-menu" hidden>
+      <img data-a="menu-pop.png" alt="">
+      <button type="button" id="sm-add" aria-label="足す" style="left:6.86%; top:23.08%; width:38.28%; height:55.34%"></button>
+      <button type="button" id="sm-edit" aria-label="直す・消す" style="left:48.5%; top:23.08%; width:43.58%; height:55.56%"></button>
+    </div>
+    <div class="menu" id="sl-editbar" hidden>
+      <span class="state">へんしゅう中</span>
+      <button type="button" class="done" id="sm-done">おわり</button>
+    </div>
+  </div>
     <div class="strip">
       <div class="icons">
         <button class="ic" data-k="shiori" aria-label="しおり"><img data-a="ic-shiori.png" alt=""></button>
@@ -322,7 +381,7 @@
       </div>
       <button class="ic setei" data-k="setei" aria-label="せってい"><img data-a="btn-setting.png" alt=""></button>
     </div>
-  </div>
+ </div>
 </div>
 
 

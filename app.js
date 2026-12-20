@@ -2,7 +2,7 @@
 /* いっしょにおもいで(本番版)。データは Supabase。メイン画面の画像は、ログインしてから非公開の保管場所から読み込みます。 */
 var CFG = window.APP_CONFIG || {};
 var NAMES = { omoide: ['おもいで', '--c-omoide'], iku: ['いきたいところ', '--c-iku'], mi: ['みたいもの', '--c-mi'], tabe: ['たべたいもの', '--c-tabe'], setei: ['せってい', '--c-iku'] };
-var ASSET_FILES = ['bg-main.jpg', 'nb-top.png', 'nb-mid.png', 'nb-bottom.png', 'pencil.png', 'menu-pop.png', 'ic-shiori.png', 'ic-omoide.png', 'ic-iku.png', 'ic-mi.png', 'ic-tabe.png', 'btn-setting.png', 'om-haikei.png', 'om-seal.png'];
+var ASSET_FILES = ['bg-main.png', 'nb-top.png', 'nb-top-blank.png', 'nb-mid.png', 'nb-bottom.png', 'pencil.png', 'menu-pop.png', 'ic-shiori.png', 'ic-omoide.png', 'ic-iku.png', 'ic-mi.png', 'ic-tabe.png', 'btn-setting.png', 'om-haikei.png', 'om-seal.png', 'sec-iku.png', 'sec-blank.png', 'pencil-iku.png', 'pencil-mi.png', 'pencil-tabe.png'];
 var i0; for (i0 = 0; i0 < 6; i0++) ASSET_FILES.push('om-k' + i0 + '.png', 'om-m' + i0 + '.png');
 for (i0 = 0; i0 < 5; i0++) ASSET_FILES.push('dot-' + i0 + '.png');
 var LIMIT = 1024 * 1024 * 1024, ASSET_BYTES = 3 * 1024 * 1024;
@@ -54,7 +54,7 @@ function loadAssets() {
 }
 function applyAssets() {
   var r = document.documentElement.style, i;
-  r.setProperty('--u-bg', 'url("' + A['bg-main.jpg'] + '")'); r.setProperty('--u-nbmid', 'url("' + A['nb-mid.png'] + '")'); r.setProperty('--u-haikei', 'url("' + A['om-haikei.png'] + '")');
+  r.setProperty('--u-bg', 'url("' + A['bg-main.png'] + '")'); r.setProperty('--u-nbmid', 'url("' + A['nb-mid.png'] + '")'); r.setProperty('--u-haikei', 'url("' + A['om-haikei.png'] + '")');
   for (i = 0; i < 6; i++) { r.setProperty('--mk' + i, 'url("' + A['om-k' + i + '.png'] + '")'); r.setProperty('--mm' + i, 'url("' + A['om-m' + i + '.png'] + '")'); }
   Array.prototype.forEach.call(document.querySelectorAll('img[data-a]'), function (im) { im.src = A[im.dataset.a]; });
 }
@@ -62,7 +62,7 @@ function clearPrivate() {
   Object.keys(A).forEach(function (k) { URL.revokeObjectURL(A[k]); }); A = {}; assetBlobs = {};
   Object.keys(thumbUrls).forEach(function (k) { URL.revokeObjectURL(thumbUrls[k]); }); thumbUrls = {};
   Object.keys(fullUrls).forEach(function (k) { URL.revokeObjectURL(fullUrls[k]); }); fullUrls = {};
-  var r = document.documentElement.style; ['--u-bg', '--u-nbmid', '--u-haikei'].forEach(function (k) { r.removeProperty(k); });
+  var r = document.documentElement.style; ['--u-bg', '--u-nbmid', '--u-haikei', '--u-sec'].forEach(function (k) { r.removeProperty(k); });
   for (var i = 0; i < 6; i++) { r.removeProperty('--mk' + i); r.removeProperty('--mm' + i); }
   Array.prototype.forEach.call(document.querySelectorAll('img[data-a]'), function (im) { im.removeAttribute('src'); });
   try { if (window.caches) return caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('shiori-private') === 0; }).map(function (k) { return caches.delete(k); })); }).catch(function () {}); } catch (e) {}
@@ -207,6 +207,9 @@ function openSheet(p, kind) {
   document.getElementById('add-h').textContent = label + (p ? 'を直す' : 'を足す');
   document.getElementById('a-ok').textContent = p ? '直す' : '足す';
   document.querySelector('label[for="a-time"]').hidden = (kind !== 'shiori');
+  var lw = document.querySelector('label[for="a-what"]'), lm = document.querySelector('label[for="a-memo"]'), sh = (kind === 'shiori');
+  lw.firstChild.nodeValue = sh ? '内容' : '左の枠（なまえ）'; lm.firstChild.nodeValue = sh ? 'ひとことメモ' : '右の枠（くわしく・リンク）';
+  document.getElementById('a-what').placeholder = sh ? '例：駅で待ち合わせ' : '例：公園'; document.getElementById('a-memo').placeholder = sh ? '例：改札の外で' : '例：東京都杉並区　お弁当もっていく　https://…';
   if (p) { document.getElementById('a-time').value = p.t || ''; document.getElementById('a-what').value = p.w; document.getElementById('a-memo').value = p.m || ''; }
   delBtn.hidden = !(p && p.own);
   var note = document.getElementById('a-note'); note.textContent = (kind === 'shiori' ? '友達が足した予定' : '友達が足したもの') + 'なので、直すだけできます'; note.hidden = !(p && !p.own);
@@ -245,24 +248,43 @@ document.getElementById('m-done').addEventListener('click', function () { setEdi
 document.addEventListener('click', function (e) { if (!menu.hidden && !menu.contains(e.target) && !pencil.contains(e.target)) setMenu(false); });
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape') return;
-  if (!sheet.hidden) closeSheet(); else if (!menu.hidden) setMenu(false);
+  if (!sheet.hidden) closeSheet(); else if (!menu.hidden) setMenu(false); else if (!slMenu.hidden) slSetMenu(false);
 });
 
 /* ===== いきたいところ・みたいもの・たべたいもの ===== */
+var slEditing = false, selId = null, URL_RE = /https?:\/\/[^\s<>"']+/;
 function renderList() {
-  var rows = document.getElementById('l-rows'); rows.textContent = '';
-  if (!curSection || !lists[curSection]) return;
-  var arr = lists[curSection];
-  if (!arr.length) { var e = document.createElement('p'); e.className = 'empty'; e.textContent = 'まだ何もありません'; rows.appendChild(e); }
+  var rows = document.getElementById('l-rows'), card = document.getElementById('sl-card'); rows.textContent = '';
+  var arr = (curSection && lists[curSection]) || [], sel = null;
+  arr.forEach(function (p) { if (p.id === selId) sel = p; });
+  if (slEditing) sel = null;
+  if (!sel) selId = null;
+  if (!arr.length) { var e = document.createElement('p'); e.className = 'sl-empty'; e.textContent = '右上のえんぴつで足してね'; rows.appendChild(e); }
   arr.forEach(function (p) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'srow';
-    var t = document.createElement('span'); t.textContent = p.w; b.appendChild(t);
-    if (p.m) { var m = document.createElement('small'); m.textContent = p.m; b.appendChild(m); }
-    b.addEventListener('click', function () { openSheet(p, curSection); });
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'srow'; b.setAttribute('role', 'listitem');
+    b.setAttribute('aria-pressed', p.id === selId ? 'true' : 'false'); b.textContent = p.w;
+    if (slEditing) { b.classList.add('editable'); b.addEventListener('click', function () { openSheet(p, curSection); }); }
+    else b.addEventListener('click', function () { selId = (selId === p.id) ? null : p.id; renderList(); });
     rows.appendChild(b);
   });
+  card.hidden = !sel;
+  if (sel) {
+    var mt = sel.m || '', um = mt.match(URL_RE), link = document.getElementById('sl-link');
+    document.getElementById('sl-ct').textContent = sel.w;
+    document.getElementById('sl-cm').textContent = um ? mt.replace(um[0], '').replace(/\n{3,}/g, '\n\n').trim() : mt;
+    if (um) { link.href = um[0]; link.hidden = false; } else { link.removeAttribute('href'); link.hidden = true; }
+    card.classList.toggle('has-link', !!um);
+
+  }
 }
-document.getElementById('l-add').addEventListener('click', function () { if (curSection) openSheet(null, curSection); });
+var slMenu = document.getElementById('sl-menu'), slBar = document.getElementById('sl-editbar'), slPencil = document.getElementById('sl-pencil');
+function slSetMenu(on) { slMenu.hidden = !on; slPencil.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+function slSetEditing(on) { slEditing = on; slSetMenu(false); slBar.hidden = !on; renderList(); }
+slPencil.addEventListener('click', function () { if (slEditing) slSetEditing(false); else slSetMenu(slMenu.hidden); });
+document.getElementById('sm-add').addEventListener('click', function () { slSetMenu(false); if (curSection) openSheet(null, curSection); });
+document.getElementById('sm-edit').addEventListener('click', function () { slSetEditing(true); });
+document.getElementById('sm-done').addEventListener('click', function () { slSetEditing(false); slPencil.focus(); });
+document.addEventListener('click', function (e) { if (!slMenu.hidden && !slMenu.contains(e.target) && !slPencil.contains(e.target)) slSetMenu(false); });
 
 document.querySelectorAll('.ic[data-k]').forEach(function (b) {
   b.addEventListener('click', function () {
@@ -273,8 +295,13 @@ document.querySelectorAll('.ic[data-k]').forEach(function (b) {
     h.textContent = n[0]; h.style.setProperty('--c', 'var(' + n[1] + ')');
     var isSet = k === 'setei', sec = document.getElementById('section');
     sec.classList.toggle('is-set', isSet); sec.classList.toggle('is-list', !isSet);
-    document.getElementById('setlist').hidden = !isSet; document.getElementById('listbox').hidden = isSet;
-    curSection = isSet ? null : k; document.getElementById('s-note').textContent = '';
+    document.getElementById('setlist').hidden = !isSet;
+    curSection = isSet ? null : k; selId = null; slEditing = false; slMenu.hidden = true; slBar.hidden = true; document.getElementById('s-note').textContent = '';
+    document.getElementById('p-section').style.setProperty('--c', 'var(' + n[1] + ')');
+    var stg = document.querySelector('#p-section .stage'); stg.classList.toggle('sl-on', !isSet); stg.classList.toggle('sl-baked', k === 'iku');
+    if (!isSet) stg.style.setProperty('--u-sec', 'url("' + A[k === 'iku' ? 'sec-iku.png' : 'sec-blank.png'] + '")');
+    document.getElementById('sl').hidden = isSet; document.getElementById('sl-pencil').hidden = isSet;
+    if (!isSet && A['pencil-' + k + '.png']) document.querySelector('#sl-pencil img').src = A['pencil-' + k + '.png'];
     document.querySelectorAll('#p-section .ic').forEach(function (x) { if (x.dataset.k === k) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     if (!isSet) renderList(); else { updateMeter(); updateConn(); }
     show('section');
@@ -302,7 +329,7 @@ function renderDots() {
   DOTS.forEach(function (d, p) {
     var u = 100 / 2457, b = document.createElement('button'); b.type = 'button'; b.className = 'dotbtn'; b.setAttribute('role', 'tab');
     b.setAttribute('aria-label', (p + 1) + 'ページ目'); b.setAttribute('aria-selected', p === omPage ? 'true' : 'false');
-    var cx = (d.x + d.w / 2) * u, cy = 4325 * u;
+    var cx = (d.x + d.w / 2) * u, cy = 4210 * u;
     b.style.left = (cx - 4.2).toFixed(3) + 'cqw'; b.style.top = (cy - 4.2).toFixed(3) + 'cqw';
     var im = document.createElement('img'); im.src = A['dot-' + p + '.png'] || ''; im.alt = ''; im.style.width = (d.w * u).toFixed(3) + 'cqw'; im.style.left = (4.2 - d.w * u / 2).toFixed(3) + 'cqw'; im.style.top = (4.2 - d.h * u / 2).toFixed(3) + 'cqw';
     b.appendChild(im); b.addEventListener('click', function () { goPage(p); }); dotsEl.appendChild(b);
