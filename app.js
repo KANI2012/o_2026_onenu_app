@@ -207,6 +207,7 @@ function openSheet(p, kind) {
   document.getElementById('add-h').textContent = label + (p ? 'を直す' : 'を足す');
   document.getElementById('a-ok').textContent = p ? '直す' : '足す';
   document.querySelector('label[for="a-time"]').hidden = (kind !== 'shiori');
+  document.getElementById('a-what').classList.toggle('two', kind !== 'shiori');
   var lw = document.querySelector('label[for="a-what"]'), lm = document.querySelector('label[for="a-memo"]'), sh = (kind === 'shiori');
   lw.firstChild.nodeValue = sh ? '内容' : '左の枠（なまえ）'; lm.firstChild.nodeValue = sh ? 'ひとことメモ' : '右の枠（くわしく・リンク）';
   document.getElementById('a-what').placeholder = sh ? '例：駅で待ち合わせ' : '例：公園'; document.getElementById('a-memo').placeholder = sh ? '例：改札の外で' : '例：東京都杉並区　お弁当もっていく　https://…';
@@ -220,7 +221,8 @@ function closeSheet() { sheet.hidden = true; resetDel(); if (lastFocus && lastFo
 function failMsg(el, e) { el.textContent = offline() ? 'ネットにつながっていません' : 'うまくいきませんでした。もう一度ためしてください'; if (window.console) console.warn(e); }
 document.getElementById('add').addEventListener('submit', function (e) {
   e.preventDefault();
-  var what = document.getElementById('a-what').value.trim(), err = document.getElementById('a-err'), ok = document.getElementById('a-ok');
+  var what = document.getElementById('a-what').value.trim(); if (curKind === 'shiori') what = what.replace(/\s*\n+\s*/g, ' ');
+  var err = document.getElementById('a-err'), ok = document.getElementById('a-ok');
   if (!what) { err.textContent = '内容を入れてください'; document.getElementById('a-what').focus(); return; }
   var vals = { title: what, memo: document.getElementById('a-memo').value.trim() || null, time: curKind === 'shiori' ? (document.getElementById('a-time').value || null) : null };
   ok.disabled = true;
@@ -239,6 +241,8 @@ delBtn.addEventListener('click', function () {
   sb.from('items').delete().eq('id', t.id).then(function (r) { if (r.error) throw r.error; closeSheet(); return refresh(); })
     .catch(function (x) { failMsg(document.getElementById('a-err'), x); resetDel(); });
 });
+document.getElementById('a-what').addEventListener('keydown', function (e) { if (e.key === 'Enter' && curKind === 'shiori') { e.preventDefault(); document.getElementById('a-ok').click(); } });
+document.getElementById('a-what').addEventListener('input', function () { var l = this.value.split('\n'); if (l.length > 2) this.value = l.slice(0, 2).join('\n'); });
 document.getElementById('a-cancel').addEventListener('click', closeSheet);
 sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
 pencil.addEventListener('click', function () { if (editing) setEditing(false); else setMenu(menu.hidden); });

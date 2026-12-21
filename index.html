@@ -190,6 +190,8 @@
   .card label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--memo); }
   .card input, .card textarea { width: 100%; box-sizing: border-box; border-radius: 22px; padding: 11px 16px; font-size: 17px; background: #fff; border: 1.5px solid #dde8c8; }
   .card textarea { resize: none; height: 72px; line-height: 1.5; }
+  .card textarea#a-what { height: 50px; overflow: hidden; }
+  .card textarea#a-what.two { height: 76px; }
   .card .err { min-height: 1.3em; margin: -6px 0 0; font-size: 13px; color: #b5472f; text-align: center; }
   .card .del { align-self: center; height: 34px; padding: 0 18px; border-radius: 999px; font-size: 14px; cursor: pointer; background: #f7e3dc; color: #b5472f; }
   .card .del[hidden], .card .own-note[hidden] { display: none; }
@@ -251,7 +253,7 @@
   #sl-menu { top: 5.73cqw; }
   #sl-editbar { top: .36cqw; }
   .sl-left .srow.editable { box-shadow: 0 0 0 .5cqw rgba(120, 86, 62, .35); }
-  .sl-left .srow, .sl-ct { font-family: var(--font); }
+  .sl-left .srow, .sl-ct { font-family: var(--font); white-space: pre-line; }
 
   /* アプリ用の追加 */
   *, *::before, *::after { box-sizing: border-box; }
@@ -399,7 +401,7 @@
   <form class="card" id="add" role="dialog" aria-modal="true" aria-labelledby="add-h" autocomplete="off">
     <h3 id="add-h">よていを足す</h3>
     <label for="a-time">時間<input id="a-time" type="time"></label>
-    <label for="a-what">内容<input id="a-what" type="text" maxlength="60" placeholder="例：駅で待ち合わせ"></label>
+    <label for="a-what">内容<textarea id="a-what" rows="1" maxlength="60" placeholder="例：駅で待ち合わせ"></textarea></label>
     <label for="a-memo">ひとことメモ<textarea id="a-memo" maxlength="120" placeholder="例：改札の外で"></textarea></label>
     <p class="err" id="a-err" role="alert"></p>
     <p class="own-note" id="a-note" hidden>友達が足した予定なので、直すだけできます</p>
